@@ -19,6 +19,7 @@ export interface SlideItem {
   title: string;
   timestamp: number; // in seconds when this slide should appear
   imageUrl?: string; // image blob url or data url
+  fileName?: string; // local image filename for re-binding from folder
   notes?: string;
 }
 

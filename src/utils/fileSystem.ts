@@ -51,8 +51,9 @@ export async function openDirectoryPicker(): Promise<LoadedFolderData | null> {
             console.warn('Failed to parse config file:', e);
           }
         }
-        // 2. Check for media (video / audio)
-        else if (/\.(mp4|webm|mkv|mov)$/i.test(lowerName) && !result.mediaFile) {
+        // 2. Check for media (video takes priority over audio when both exist in folder)
+        else if (/\.(mp4|webm|mkv|mov)$/i.test(lowerName) && (!result.mediaFile || result.mediaType !== 'video')) {
+          if (result.mediaUrl) URL.revokeObjectURL(result.mediaUrl);
           result.mediaFile = file;
           result.mediaUrl = URL.createObjectURL(file);
           result.mediaType = 'video';

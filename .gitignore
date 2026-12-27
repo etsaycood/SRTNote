@@ -1,3 +1,15 @@
 node_modules/
 dist/
 backup_src/
+
+# Local desktop preprocessing workspace (media, third-party tools, generated decks)
+DeskTool/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.llc

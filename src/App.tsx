@@ -562,7 +562,19 @@ export default function App() {
         if (c.title) setProjectTitle(c.title);
         if (c.subtitles) setSubtitles(c.subtitles);
         if (c.subtitlesByMedia) setSubtitlesByMedia(c.subtitlesByMedia);
-        if (c.slides) setSlides(c.slides);
+        if (c.slides && c.slides.length > 0) {
+          // Re-bind local slide image Blob URLs when folder contains matching slide files
+          const byName = new Map(data.slideFiles.map((sf) => [sf.name.toLowerCase(), sf.url]));
+          const byPage = new Map(data.slideFiles.map((sf) => [sf.pageNumber, sf.url]));
+          const hydratedSlides = c.slides.map((s, idx) => {
+            const matchedUrl =
+              (s.fileName ? byName.get(s.fileName.toLowerCase()) : undefined) ||
+              byPage.get(s.pageNumber) ||
+              data.slideFiles[idx]?.url;
+            return matchedUrl ? { ...s, imageUrl: matchedUrl } : s;
+          });
+          setSlides(hydratedSlides);
+        }
         if (c.slidesByMedia) setSlidesByMedia(c.slidesByMedia);
         if (c.aiSummary) setAiSummary(c.aiSummary);
         if (c.mindMapContent) setMindMapContent(c.mindMapContent);
@@ -615,8 +627,8 @@ export default function App() {
           imageUrl: sf.url
         }));
         setSlides(newSlides);
-      } else if (data.pdfFile && (!data.config || !data.config.slides)) {
-        // If a PDF presentation is found in the folder
+      } else if (data.pdfFile && (!data.config || !data.config.slides || data.slideFiles.length === 0)) {
+        // If a PDF presentation is found in the folder (or config has slides but no slide_*.jpg files)
         try {
           setIsConvertingPdf(true);
           setPdfProgress('正在解析資料夾內的 PDF 簡報...');
@@ -629,6 +641,7 @@ export default function App() {
             }
           );
           if (pdfSlides.length > 0) {
+            revokeSlideUrls(slides);
             setSlides(pdfSlides);
           }
         } catch (err: any) {
@@ -922,13 +935,37 @@ export default function App() {
       );
       const count = imgFiles.length;
       const step = count > 1 ? effectiveDuration / count : 0;
-      const newSlides: SlideItem[] = imgFiles.map((f, idx) => ({
-        id: `slide_${Date.now()}_${idx}`,
-        pageNumber: idx + 1,
-        title: f.name.replace(/\.[^/.]+$/, ''),
-        timestamp: Math.round(idx * step),
-        imageUrl: URL.createObjectURL(f)
-      }));
+      const existingByName = new Map(
+        slides.filter((s) => s.fileName).map((s) => [s.fileName!.toLowerCase(), s])
+      );
+      const hasMatchingFileNames = imgFiles.some((f) => existingByName.has(f.name.toLowerCase()));
+      const canMatchByIndex =
+        !hasMatchingFileNames &&
+        slides.length === count &&
+        slides.some((s, idx) => idx > 0 && s.timestamp > 0);
+
+      const newSlides: SlideItem[] = imgFiles.map((f, idx) => {
+        const matched =
+          existingByName.get(f.name.toLowerCase()) ||
+          (canMatchByIndex ? slides[idx] : undefined);
+        const imageUrl = URL.createObjectURL(f);
+        if (matched) {
+          return {
+            ...matched,
+            pageNumber: matched.pageNumber || idx + 1,
+            fileName: matched.fileName || f.name,
+            imageUrl
+          };
+        }
+        return {
+          id: `slide_${Date.now()}_${idx}`,
+          pageNumber: idx + 1,
+          title: f.name.replace(/\.[^/.]+$/, ''),
+          timestamp: Math.round(idx * step),
+          fileName: f.name,
+          imageUrl
+        };
+      });
       setSlides(newSlides);
       if (mediaType === 'youtube' && mediaUrl) {
         const vid = extractYouTubeId(mediaUrl);
