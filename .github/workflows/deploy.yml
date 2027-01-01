@@ -1,4 +1,4 @@
-name: Deploy SyncNote to GitHub Pages
+name: Deploy SRTNote to GitHub Pages
 
 on:
   push:
