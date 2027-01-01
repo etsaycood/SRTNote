@@ -628,7 +628,8 @@ export default function App() {
         }));
         setSlides(newSlides);
       } else if (data.pdfFile && (!data.config || !data.config.slides || data.slideFiles.length === 0)) {
-        // If a PDF presentation is found in the folder (or config has slides but no slide_*.jpg files)
+        // If a PDF presentation is found in the folder (or config has slides but no slide_*.jpg files),
+        // pass data.config?.slides so sync_config.json timestamps remain authoritative.
         try {
           setIsConvertingPdf(true);
           setPdfProgress('正在解析資料夾內的 PDF 簡報...');
@@ -638,7 +639,8 @@ export default function App() {
             effectiveDuration,
             (_cur, _tot, msg) => {
               setPdfProgress(msg);
-            }
+            },
+            data.config?.slides
           );
           if (pdfSlides.length > 0) {
             revokeSlideUrls(slides);
@@ -896,13 +898,16 @@ export default function App() {
       try {
         setIsConvertingPdf(true);
         setPdfProgress('正在載入 PDF 簡報檔案...');
+        const existingConfigSlides =
+          slides.length > 0 && slides.every((s) => !s.imageUrl) ? slides : undefined;
         const pdfSlides = await convertPdfToSlides(
           pdfFile,
           pdfFile.name,
           effectiveDuration,
           (_cur, _tot, msg) => {
             setPdfProgress(msg);
-          }
+          },
+          existingConfigSlides
         );
         if (pdfSlides.length > 0) {
           revokeSlideUrls(slides);
