@@ -320,7 +320,7 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
       let html = markdownParser.parse(summary, { async: false }) as string;
       const timestampRegex = /\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g;
       html = html.replace(timestampRegex, (_match, timeStr) => {
-        return `<button type="button" class="timestamp-badge" data-time="${timeStr}">⏱️ ${timeStr}</button>`;
+        return `<button type="button" class="timestamp-badge" data-time="${timeStr}">${timeStr}</button>`;
       });
       return DOMPurify.sanitize(html, {
         USE_PROFILES: { html: true, mathMl: true, svg: true },
@@ -381,118 +381,109 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col group shadow-lg">
-      {/* Top Header Badge & Controls (Floating in top-right on hover) */}
-      <div className="absolute top-2 right-2 z-20 flex items-center justify-end gap-1.5 flex-wrap transition-opacity duration-200 panel-toolbar opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* Title Badge (Hidden in docked mode) */}
-          <div className="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-700/60 shadow-md legacy-title-badge">
+    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+      {/* Fixed slim sub-header (never overlaps summary content) */}
+      <div className="panel-subheader">
+        <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
+          <div className="flex items-center gap-1.5 legacy-title-badge">
             <span title="拖曳以調換位置" className="cursor-grab active:cursor-grabbing flex items-center">
               <GripVertical className="w-3.5 h-3.5 text-slate-500 hover:text-slate-300" />
             </span>
             <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            <span className="text-xs font-bold tracking-wider text-slate-200">
+            <span className="text-xs font-semibold text-slate-200">
               {t('panel_summary', lang)}
             </span>
           </div>
 
-          {/* Action Controls Pill */}
-          <div className="flex items-center gap-1.5 bg-slate-950/90 backdrop-blur-md p-1 rounded-xl border border-slate-700/60 shadow-lg">
-            {/* Main AI Generate / Terminate Button */}
-            {isGenerating ? (
-              <button
-                onClick={handleStopGeneration}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-600/30 transition-all active:scale-95 animate-pulse"
-                title="點擊以終止 AI 生成並保留已生成內容"
-              >
-                <Square className="w-3.5 h-3.5 fill-current" />
-                <span>{t('stopGenerate', lang)} ({elapsedSeconds}s)</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowAIGenerateModal(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shadow-md active:scale-95 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-600/25"
-                title="開啟 AI 重點整理（選擇提示範本、分析範圍與 Context Token 評估）"
-              >
-                <Wand2 className="w-3.5 h-3.5" />
-                <span>AI</span>
-                <ChevronDown className="w-3 h-3 text-purple-200" />
-              </button>
-            )}
-
-            {/* Copy Button */}
+          {isGenerating ? (
             <button
-              onClick={handleCopy}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              title={t('copy', lang)}
-              aria-label={t('copy', lang)}
+              onClick={handleStopGeneration}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-600 hover:bg-rose-500 text-white force-white transition-colors"
+              title="點擊以終止 AI 生成並保留已生成內容"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <Square className="w-3 h-3 fill-current" />
+              <span>{t('stopGenerate', lang)} ({elapsedSeconds}s)</span>
             </button>
-
-            {/* 手動編輯圖示按鈕 */}
+          ) : (
             <button
-              type="button"
-              onClick={() => setIsEditing(!isEditing)}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                isEditing
-                  ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-              title={isEditing ? t('previewNote', lang) : t('editNote', lang)}
-              aria-label={isEditing ? t('previewNote', lang) : t('editNote', lang)}
-              aria-pressed={isEditing}
+              onClick={() => setShowAIGenerateModal(true)}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors bg-purple-600 hover:bg-purple-500 text-white force-white"
+              title="開啟 AI 重點整理（選擇提示範本、分析範圍與 Context Token 評估）"
             >
-              <Edit3 className="w-3.5 h-3.5" />
-            </button>
-
-            {/* 下載圖示按鈕 */}
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              title={t('downloadNote', lang)}
-              aria-label={t('downloadNote', lang)}
-            >
-              <Download className="w-3.5 h-3.5" />
-            </button>
-
-            {/* 上傳圖示按鈕 */}
-            <label
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors"
-              title={t('uploadNote', lang)}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <input
-                type="file"
-                accept=".md,.txt"
-                onChange={handleUploadMarkdown}
-                className="hidden"
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Window Controls (Maximize & Close) */}
-        <div className="flex items-center gap-1 bg-slate-950/85 backdrop-blur-md p-1 rounded-xl border border-slate-700/60 shadow-md legacy-window-ctrl">
-          <button
-            onClick={onToggleMaximize}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-            aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-          >
-            {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-          </button>
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
-              title={t('closePanel', lang)}
-              aria-label={t('closePanel', lang)}
-            >
-              <X className="w-3.5 h-3.5" />
+              <Wand2 className="w-3 h-3" />
+              <span>{lang === 'en' ? 'Generate' : 'AI 整理'}</span>
             </button>
           )}
+        </div>
+
+        <div className="flex items-center gap-1 flex-shrink-0">
+          <button
+            onClick={handleCopy}
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            title={t('copy', lang)}
+            aria-label={t('copy', lang)}
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsEditing(!isEditing)}
+            className={`p-1 rounded-md text-xs transition-colors ${
+              isEditing
+                ? 'bg-purple-500/20 text-purple-300'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+            }`}
+            title={isEditing ? t('previewNote', lang) : t('editNote', lang)}
+            aria-label={isEditing ? t('previewNote', lang) : t('editNote', lang)}
+            aria-pressed={isEditing}
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            title={t('downloadNote', lang)}
+            aria-label={t('downloadNote', lang)}
+          >
+            <Download className="w-3.5 h-3.5" />
+          </button>
+
+          <label
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors"
+            title={t('uploadNote', lang)}
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <input
+              type="file"
+              accept=".md,.txt"
+              onChange={handleUploadMarkdown}
+              className="hidden"
+            />
+          </label>
+
+          <div className="flex items-center gap-0.5 pl-1 border-l border-slate-800 legacy-window-ctrl">
+            <button
+              onClick={onToggleMaximize}
+              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
+              aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
+            >
+              {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
+                title={t('closePanel', lang)}
+                aria-label={t('closePanel', lang)}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -567,8 +558,9 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
 
             {/* Timer & Stop Button */}
             <div className="flex items-center gap-3 flex-shrink-0 ml-auto">
-              <span className="text-[11px] font-mono text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
-                ⏱️ 已耗時 {elapsedSeconds}s
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                <Clock className="w-3 h-3" />
+                已耗時 {elapsedSeconds}s
               </span>
               <button
                 onClick={handleStopGeneration}
@@ -770,7 +762,7 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
               >
                 {PROMPT_PRESETS.map((p) => (
                   <option key={p.id} value={p.id} className="bg-slate-900 text-white">
-                    {p.icon} {p.name}
+                    {p.name}
                   </option>
                 ))}
               </select>
@@ -921,7 +913,7 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
                     : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                 }`}
               >
-                {isContextOverLimit ? '⚠️ 超出上限' : '✓ 範圍安全'}
+                {isContextOverLimit ? '超出上限' : '範圍安全'}
               </span>
             </div>
 
@@ -971,8 +963,9 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({
                 目前選取之逐字稿共 <strong className="text-white font-mono">{activeSubtitles.length}</strong> 句（約 <strong className="text-white font-mono">{totalChars}</strong> 字），預估輸入達 <strong className="text-amber-400 font-mono text-sm">~{estimatedInputTokens.toLocaleString()}</strong> Tokens，已超過當前設定的上下文上限（<strong className="text-purple-400 font-mono">{contextLimit.toLocaleString()}</strong> Tokens）。
               </p>
 
-              <div className="p-3 bg-amber-950/30 border border-amber-800/40 rounded-xl text-amber-200/90 leading-relaxed text-[11px]">
-                ⚠️ <strong>可能造成的影響：</strong> AI 模型伺服器可能會直接拋出「Context Length Exceeded」錯誤中斷，或強制截斷前文導致遺失重要背景資訊。
+              <div className="p-3 bg-amber-950/30 border border-amber-800/40 rounded-xl text-amber-200/90 leading-relaxed text-[11px] flex items-start gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+                <span><strong>可能造成的影響：</strong> AI 模型伺服器可能會直接拋出「Context Length Exceeded」錯誤中斷，或強制截斷前文導致遺失重要背景資訊。</span>
               </div>
 
               <div className="space-y-2 pt-2">

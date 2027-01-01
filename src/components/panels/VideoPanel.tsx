@@ -500,7 +500,7 @@ export const VideoPanel: React.FC<VideoPanelProps> = ({
     duration > 0 ? Math.min(100, Math.max(0, (displayTime / duration) * 100)) : 0;
 
   return (
-    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col group shadow-lg">
+    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col group">
       {/* Top Header Badge & Controls (Floating in top-right on hover) */}
       <div
         className={`panel-toolbar absolute top-2 z-40 flex items-center gap-1.5 transition-opacity duration-200 flex-wrap ${

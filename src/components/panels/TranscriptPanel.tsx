@@ -180,161 +180,154 @@ export const TranscriptPanel: React.FC<TranscriptPanelProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col group shadow-lg">
-      {/* Top Header Badge & Controls (Floating in top-right on hover) */}
-      <div className="absolute top-2 right-2 z-20 flex items-center justify-end gap-1.5 flex-wrap transition-opacity duration-200 panel-toolbar opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-        <div className="flex items-center gap-1.5 flex-wrap">
+    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+      {/* Fixed slim sub-header (never overlaps transcript rows) */}
+      <div className="panel-subheader">
+        <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
           {/* Title Badge (Hidden in docked mode) */}
-          <div className="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-700/60 shadow-md legacy-title-badge">
+          <div className="flex items-center gap-1.5 legacy-title-badge">
             <span className="cursor-grab active:cursor-grabbing flex items-center">
               <GripVertical className="w-3.5 h-3.5 text-slate-500 hover:text-slate-300" />
             </span>
             <FileText className="w-3.5 h-3.5 text-blue-400" />
-            <span className="text-xs font-bold tracking-wider text-slate-200">
+            <span className="text-xs font-semibold text-slate-200">
               {t('panel_transcript', lang)}
             </span>
           </div>
 
-          {/* Line count / search match count (always visible) */}
           <span
-            className="text-[11px] font-mono text-blue-300/80 bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-800/40"
+            className="text-[11px] font-mono text-slate-400 whitespace-nowrap"
             aria-live="polite"
           >
             {trimmedQuery
               ? `${filteredSubtitles.length} / ${subtitles.length} ${t('searchMatches', lang)}`
               : `${subtitles.length} ${t('linesCount', lang)}`}
           </span>
+        </div>
 
-          {/* Action Controls & Search Pill */}
-          <div className="flex items-center gap-1.5 bg-slate-950/90 backdrop-blur-md p-1 rounded-xl border border-slate-700/60 shadow-lg">
-            {/* Dynamic Sizing Search Input */}
-            <div className="relative w-28 sm:w-36 focus-within:w-48 sm:focus-within:w-56 transition-all duration-200">
-              <Search className="w-3 h-3 text-slate-400 absolute left-2 top-2" />
-              <input
-                type="search"
-                placeholder={t('searchPlaceholder', lang)}
-                aria-label={t('searchPlaceholder', lang)}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setSearchQuery('');
-                }}
-                className="w-full bg-slate-900 border border-slate-700/80 rounded-lg pl-6 pr-6 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-all [&::-webkit-search-cancel-button]:hidden"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-white"
-                  title={t('clearSearch', lang)}
-                  aria-label={t('clearSearch', lang)}
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            {/* Auto Scroll (Icon only, no text) */}
-            <button
-              onClick={() => setAutoScroll(!autoScroll)}
-              className={`p-1.5 rounded-lg text-xs font-medium transition-colors ${
-                autoScroll
-                  ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-              title={autoScroll ? t('autoScrollOn', lang) : t('autoScrollOff', lang)}
-              aria-label={t('autoScroll', lang)}
-              aria-pressed={autoScroll}
-            >
-              <ArrowDownToLine className="w-3.5 h-3.5" />
-            </button>
-
-            {/* Global Proofread/Edit Toggle (Icon only, no text) */}
-            <button
-              onClick={() => setIsEditMode(!isEditMode)}
-              className={`p-1.5 rounded-lg text-xs font-medium transition-colors ${
-                isEditMode
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-              title={isEditMode ? t('proofreadDone', lang) : t('proofreadStart', lang)}
-              aria-label={t('proofread', lang)}
-              aria-pressed={isEditMode}
-            >
-              {isEditMode ? <Check className="w-3.5 h-3.5 text-amber-300" /> : <Edit2 className="w-3.5 h-3.5" />}
-            </button>
-
-            {/* Add subtitle line */}
-            {isEditMode && (
+        {/* Action Controls & Search */}
+        <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="relative w-32 sm:w-40 focus-within:w-48 sm:focus-within:w-56 transition-all duration-150">
+            <Search className="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              data-transcript-search="true"
+              placeholder={t('searchPlaceholder', lang)}
+              aria-label={t('searchPlaceholder', lang)}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setSearchQuery('');
+              }}
+              className="w-full bg-slate-950/70 border border-slate-700/70 rounded-md pl-6 pr-6 py-0.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
               <button
-                onClick={handleAddLine}
-                className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/20 transition-colors"
-                title={t('addLine', lang)}
-                aria-label={t('addLine', lang)}
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-white"
+                title={t('clearSearch', lang)}
+                aria-label={t('clearSearch', lang)}
               >
-                <Plus className="w-3.5 h-3.5" />
+                <X className="w-3 h-3" />
               </button>
             )}
+          </div>
 
-            {/* Export SRT */}
+          <button
+            onClick={() => setAutoScroll(!autoScroll)}
+            className={`p-1 rounded-md text-xs transition-colors ${
+              autoScroll
+                ? 'bg-blue-500/15 text-blue-400'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+            }`}
+            title={autoScroll ? t('autoScrollOn', lang) : t('autoScrollOff', lang)}
+            aria-label={t('autoScroll', lang)}
+            aria-pressed={autoScroll}
+          >
+            <ArrowDownToLine className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            onClick={() => setIsEditMode(!isEditMode)}
+            className={`p-1 rounded-md text-xs transition-colors ${
+              isEditMode
+                ? 'bg-amber-500/20 text-amber-400'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+            }`}
+            title={isEditMode ? t('proofreadDone', lang) : t('proofreadStart', lang)}
+            aria-label={t('proofread', lang)}
+            aria-pressed={isEditMode}
+          >
+            {isEditMode ? <Check className="w-3.5 h-3.5" /> : <Edit2 className="w-3.5 h-3.5" />}
+          </button>
+
+          {isEditMode && (
             <button
-              onClick={handleDownloadSRT}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              title={t('downloadSRT', lang)}
-              aria-label={t('downloadSRT', lang)}
+              onClick={handleAddLine}
+              className="p-1 rounded-md text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+              title={t('addLine', lang)}
+              aria-label={t('addLine', lang)}
             >
-              <Download className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" />
             </button>
+          )}
 
-            {/* Import SRT */}
-            <label
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors"
-              title={t('importSRT', lang)}
+          <button
+            onClick={handleDownloadSRT}
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            title={t('downloadSRT', lang)}
+            aria-label={t('downloadSRT', lang)}
+          >
+            <Download className="w-3.5 h-3.5" />
+          </button>
+
+          <label
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors"
+            title={t('importSRT', lang)}
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <input type="file" accept=".srt,.vtt,.txt" onChange={onUploadSubtitles} className="sr-only" aria-label={t('importSRT', lang)} />
+          </label>
+
+          {onOpenPasteModal && (
+            <button
+              onClick={onOpenPasteModal}
+              className="p-1 rounded-md text-slate-400 hover:text-blue-400 hover:bg-slate-800 transition-colors"
+              title={t('pasteTranscript', lang)}
+              aria-label={t('pasteTranscript', lang)}
             >
-              <Upload className="w-3.5 h-3.5" />
-              <input type="file" accept=".srt,.vtt,.txt" onChange={onUploadSubtitles} className="sr-only" aria-label={t('importSRT', lang)} />
-            </label>
+              <Clipboard className="w-3.5 h-3.5" />
+            </button>
+          )}
 
-            {onOpenPasteModal && (
+          <div className="flex items-center gap-0.5 pl-1 border-l border-slate-800 legacy-window-ctrl">
+            <button
+              onClick={onToggleMaximize}
+              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
+              aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
+            >
+              {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            {onClose && (
               <button
-                onClick={onOpenPasteModal}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-slate-800 transition-colors"
-                title={t('pasteTranscript', lang)}
-                aria-label={t('pasteTranscript', lang)}
+                onClick={onClose}
+                className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
+                title={t('closePanel', lang)}
+                aria-label={t('closePanel', lang)}
               >
-                <Clipboard className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
         </div>
-
-        {/* Window controls (Maximize & Close) */}
-        <div className="flex items-center gap-1 bg-slate-950/85 backdrop-blur-md p-1 rounded-xl border border-slate-700/60 shadow-md legacy-window-ctrl">
-          <button
-            onClick={onToggleMaximize}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-            aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-          >
-            {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-          </button>
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
-              title={t('closePanel', lang)}
-              aria-label={t('closePanel', lang)}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
       </div>
 
-      {/* Subtitles Scroll List (Takes 100% full height underneath overlay) */}
+      {/* Subtitles Scroll List */}
       <div
         ref={containerRef}
-        className="flex-1 min-h-0 overflow-y-auto p-3 pt-2.5 space-y-2.5 custom-scrollbar bg-slate-900/60 w-full select-text"
+        className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 space-y-1.5 custom-scrollbar bg-slate-900 w-full select-text"
       >
         {subtitles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center space-y-3">
@@ -380,15 +373,15 @@ export const TranscriptPanel: React.FC<TranscriptPanelProps> = ({
               <div
                 key={sub.id}
                 ref={isCurrent ? activeLineRef : null}
-                className={`group/item rounded-xl transition-all duration-150 border ${
+                className={`group/item rounded-lg transition-colors duration-100 border-l-2 ${
                   isCurrent
                     ? isLight
-                      ? 'bg-blue-50/90 border-blue-400/80 shadow-md ring-1 ring-blue-400/40'
-                      : 'bg-blue-600/15 border-blue-500/40 shadow-md ring-1 ring-blue-500/20'
+                      ? 'bg-blue-50/90 border-l-blue-600'
+                      : 'bg-blue-500/10 border-l-blue-400'
                     : isLight
-                    ? 'bg-white hover:bg-blue-50/40 border-slate-200/90 hover:border-blue-300/80 shadow-sm'
-                    : 'bg-slate-850/50 hover:bg-slate-800/80 border-slate-800/60'
-                } p-3 flex flex-col gap-1.5`}
+                    ? 'bg-transparent hover:bg-slate-100/80 border-l-transparent'
+                    : 'bg-transparent hover:bg-slate-800/50 border-l-transparent'
+                } px-3 py-2 flex flex-col gap-1`}
               >
                 {/* Meta Row: Time, Speaker, and Proofread Button */}
                 <div className="flex items-center justify-between text-xs">

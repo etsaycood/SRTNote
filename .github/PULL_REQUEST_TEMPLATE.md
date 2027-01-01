@@ -6,11 +6,11 @@
 
 ## 變更類型 / Type of Change
 
-- [ ] 🐛 Bug 修復 (Bug fix)
-- [ ] ✨ 新功能 (New feature)
-- [ ] 🎨 UI / 樣式優化 (UI / Style improvement)
-- [ ] ♻️ 程式碼重構 (Refactor)
-- [ ] 📝 文件或社群設定更新 (Docs / Chore)
+- [ ] Bug 修復 (Bug fix)
+- [ ] 新功能 (New feature)
+- [ ] UI / 樣式優化 (UI / Style improvement)
+- [ ] 程式碼重構 (Refactor)
+- [ ] 文件或社群設定更新 (Docs / Chore)
 
 ## 測試與檢查清單 / Checklist
 

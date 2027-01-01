@@ -57,8 +57,10 @@ import { YouTubeModal } from './components/YouTubeModal';
 import { extractYouTubeId, mergeSharedYouTubeLibrary } from './utils/youtubeHelper';
 import { PasteTranscriptModal } from './components/PasteTranscriptModal';
 import { ShareModal } from './components/ShareModal';
+import { ToastContainer, ToastItem, ToastType } from './components/ToastContainer';
+import { ShortcutsModal } from './components/ShortcutsModal';
 import { fetchSharedConfig } from './utils/cloudShare';
-import { Loader2, CheckCircle2, AlertCircle, ExternalLink, X, ListVideo, ChevronUp } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertCircle, ExternalLink, X, ListVideo, ChevronUp, Upload } from 'lucide-react';
 
 // Helper to detect non-PC devices (mobile phones or tablets)
 const detectNonPC = () => {
@@ -130,6 +132,12 @@ export default function App() {
 
   // --- Dock Layout (Desktop Workbench) State ---
   const [dockLayout, setDockLayout] = useState<DockLayoutConfig>(() => {
+    if (typeof window !== 'undefined') {
+      const layoutParam = new URLSearchParams(window.location.search).get('layout') as DockLayoutPreset | null;
+      if (layoutParam && layoutParam in DOCK_LAYOUT_PRESETS) {
+        return JSON.parse(JSON.stringify(DOCK_LAYOUT_PRESETS[layoutParam].config));
+      }
+    }
     return loadDockLayoutFromStorage();
   });
   const [mobilePanels, setMobilePanels] = useState<PanelId[]>(() => {
@@ -152,7 +160,13 @@ export default function App() {
   };
 
   // --- Theme (Dark / Light) State ---
-  const [theme, setTheme] = useState<Theme>(getSavedTheme);
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('theme');
+      if (q === 'light' || q === 'dark') return q;
+    }
+    return getSavedTheme();
+  });
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
@@ -217,6 +231,22 @@ export default function App() {
   const [isYouTubeModalOpen, setIsYouTubeModalOpen] = useState(false);
   const [isPasteTranscriptModalOpen, setIsPasteTranscriptModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const [isGlobalFileDrag, setIsGlobalFileDrag] = useState(false);
+  const globalDragDepthRef = useRef(0);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const showToast = (message: string, type: ToastType = 'info') => {
+    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 4200);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  };
   const [shareModalInitialMode, setShareModalInitialMode] = useState<ShareMode>('current_note');
   const [sharedBanner, setSharedBanner] = useState<{
     type: 'loading' | 'success' | 'error';
@@ -656,8 +686,14 @@ export default function App() {
 
       setCurrentTime(0);
       setIsPlaying(false);
+      showToast(
+        lang === 'en' ? `Loaded folder "${data.folderName}"` : `已載入資料夾「${data.folderName}」`,
+        'success'
+      );
     } catch (err: any) {
-      alert(err.message || '無法開啟資料夾');
+      if (err?.name !== 'AbortError') {
+        showToast(err.message || (lang === 'en' ? 'Failed to open folder' : '無法開啟資料夾'), 'error');
+      }
     }
   };
 
@@ -700,8 +736,21 @@ export default function App() {
       }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 2500);
+      showToast(
+        dirHandle
+          ? lang === 'en'
+            ? 'Saved sync_config.json to folder'
+            : '已儲存 sync_config.json 至資料夾'
+          : lang === 'en'
+          ? 'Exported sync_config.json'
+          : '已匯出 sync_config.json',
+        'success'
+      );
     } catch (err: any) {
-      alert('儲存設定檔失敗：' + (err.message || err));
+      showToast(
+        (lang === 'en' ? 'Failed to save config: ' : '儲存設定檔失敗：') + (err.message || err),
+        'error'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -923,7 +972,7 @@ export default function App() {
           }
         }
       } catch (err: any) {
-        alert(err.message || 'PDF 解析失敗');
+        showToast(err.message || 'PDF 解析失敗', 'error');
       } finally {
         setIsConvertingPdf(false);
         setPdfProgress('');
@@ -982,7 +1031,7 @@ export default function App() {
         }
       }
     } else {
-      alert('請上傳 PDF 簡報檔案或投影片圖片 (PNG, JPG, WebP)');
+      showToast('請上傳 PDF 簡報檔案或投影片圖片 (PNG, JPG, WebP)', 'error');
     }
   };
 
@@ -1019,8 +1068,9 @@ export default function App() {
           if (parsed.aiSummary) setAiSummary(parsed.aiSummary);
           if (parsed.mindMapContent) setMindMapContent(parsed.mindMapContent);
           if (parsed.mediaDuration) setDuration(parsed.mediaDuration);
+          showToast(lang === 'en' ? 'Config imported' : '已匯入專案設定檔', 'success');
         } catch (err) {
-          alert('設定檔格式不符合 JSON 規範');
+          showToast('設定檔格式不符合 JSON 規範', 'error');
         }
       };
       reader.readAsText(file);
@@ -1260,6 +1310,200 @@ export default function App() {
     }
   };
 
+  // --- Global Keyboard Shortcuts ---
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isTyping =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      if (e.key === 'Escape') {
+        if (isShortcutsModalOpen) setIsShortcutsModalOpen(false);
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setIsShortcutsModalOpen((prev) => !prev);
+        return;
+      }
+
+      if (isLMModalOpen || isSlideModalOpen || isYouTubeModalOpen || isPasteTranscriptModalOpen || isShareModalOpen || isShortcutsModalOpen) {
+        return;
+      }
+
+      if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        handlePlayPause();
+      } else if (e.key === 'ArrowLeft' || e.key === 'j' || e.key === 'J') {
+        e.preventDefault();
+        handleSeek(Math.max(0, currentTime - 5));
+      } else if (e.key === 'ArrowRight' || e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        handleSeek(Math.min(duration || currentTime + 5, currentTime + 5));
+      } else if (e.key === '[') {
+        if (slides.length > 0 && currentSlideIndex > 0) {
+          e.preventDefault();
+          handleSelectSlide(currentSlideIndex - 1);
+        }
+      } else if (e.key === ']') {
+        if (slides.length > 0 && currentSlideIndex < slides.length - 1) {
+          e.preventDefault();
+          handleSelectSlide(currentSlideIndex + 1);
+        }
+      } else if (e.key === '/') {
+        const searchEl = document.querySelector<HTMLInputElement>('[data-transcript-search="true"]');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+          searchEl.select();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  // --- Global Window Drag-and-Drop File Import ---
+  useEffect(() => {
+    const hasFiles = (e: DragEvent) =>
+      Boolean(e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files'));
+
+    const onDragEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      globalDragDepthRef.current += 1;
+      setIsGlobalFileDrag(true);
+    };
+
+    const onDragOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    };
+
+    const onDragLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      globalDragDepthRef.current = Math.max(0, globalDragDepthRef.current - 1);
+      if (globalDragDepthRef.current === 0) {
+        setIsGlobalFileDrag(false);
+      }
+    };
+
+    const onDrop = async (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      globalDragDepthRef.current = 0;
+      setIsGlobalFileDrag(false);
+
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length === 0) return;
+
+      const summaryParts: string[] = [];
+      const mediaFile = files.find((f) =>
+        /\.(mp4|webm|mkv|mov|mp3|wav|m4a|ogg)$/i.test(f.name) ||
+        f.type.startsWith('video/') ||
+        f.type.startsWith('audio/')
+      );
+      const subtitleFile = files.find((f) => /\.(srt|vtt)$/i.test(f.name));
+      const slideFiles = files.filter((f) =>
+        /\.pdf$/i.test(f.name) || f.type === 'application/pdf' || f.type.startsWith('image/')
+      );
+      const markdownFiles = files.filter((f) => /\.(md|mmd)$/i.test(f.name));
+      const jsonFile = files.find((f) => /\.json$/i.test(f.name));
+
+      if (jsonFile) {
+        try {
+          const parsed: ProjectConfig = JSON.parse(await jsonFile.text());
+          if (parsed.title) setProjectTitle(parsed.title);
+          if (parsed.subtitles) setSubtitles(parsed.subtitles);
+          if (parsed.slides) {
+            revokeSlideUrls(slides);
+            setSlides(parsed.slides);
+          }
+          if (parsed.aiSummary) setAiSummary(parsed.aiSummary);
+          if (parsed.mindMapContent) setMindMapContent(parsed.mindMapContent);
+          if (parsed.mediaDuration) setDuration(parsed.mediaDuration);
+          summaryParts.push(jsonFile.name);
+        } catch {
+          showToast('JSON 設定檔解析失敗', 'error');
+        }
+      }
+
+      if (mediaFile) {
+        revokeMediaUrl(mediaUrl);
+        const url = URL.createObjectURL(mediaFile);
+        const isVid = mediaFile.type.startsWith('video/') || /\.(mp4|webm|mkv|mov)$/i.test(mediaFile.name);
+        setMediaUrl(url);
+        setMediaType(isVid ? 'video' : 'audio');
+        setCurrentTime(0);
+        summaryParts.push(mediaFile.name);
+      }
+
+      if (subtitleFile) {
+        const text = await subtitleFile.text();
+        const parsed = parseSubtitleContent(text);
+        if (parsed.length > 0) {
+          setSubtitles(parsed);
+          const maxSubTime = Math.max(...parsed.map((s) => s.endTime || s.startTime || 0));
+          if (maxSubTime > 0) setDuration((prev) => Math.max(prev, maxSubTime));
+          summaryParts.push(`${subtitleFile.name} (${parsed.length})`);
+        }
+      }
+
+      if (slideFiles.length > 0) {
+        await processSlideFiles(slideFiles);
+        summaryParts.push(slideFiles.length === 1 ? slideFiles[0].name : `${slideFiles.length} 張簡報`);
+      }
+
+      for (const mdFile of markdownFiles) {
+        const text = await mdFile.text();
+        if (/mindmap/i.test(mdFile.name) || /\.mmd$/i.test(mdFile.name) || /^mindmap\b/m.test(text.trim())) {
+          setMindMapContent(text);
+        } else {
+          setAiSummary(text);
+        }
+        summaryParts.push(mdFile.name);
+      }
+
+      if (summaryParts.length > 0) {
+        showToast(
+          lang === 'en'
+            ? `Imported: ${summaryParts.join(', ')}`
+            : `已匯入：${summaryParts.join('、')}`,
+          'success'
+        );
+      } else {
+        showToast(
+          lang === 'en'
+            ? 'No supported files found in drop'
+            : '未偵測到支援的影音、字幕、簡報或筆記檔案',
+          'info'
+        );
+      }
+    };
+
+    window.addEventListener('dragenter', onDragEnter);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  });
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 font-sans">
       {/* 1. Top Navbar */}
@@ -1287,6 +1531,7 @@ export default function App() {
         onOpenYouTubeModal={() => setIsYouTubeModalOpen(true)}
         onOpenPasteModal={() => setIsPasteTranscriptModalOpen(true)}
         onOpenShareModal={() => handleOpenShareModal('current_note')}
+        onOpenShortcuts={() => setIsShortcutsModalOpen(true)}
         isMobileMode={isMobileMode}
         onToggleMobileMode={handleToggleMobileMode}
         onSelectPreset={handleSelectPreset}
@@ -1467,6 +1712,33 @@ export default function App() {
         aiSummary={aiSummary}
         mindMapContent={mindMapContent}
       />
+
+      {/* 9. Keyboard Shortcuts Modal */}
+      <ShortcutsModal
+        isOpen={isShortcutsModalOpen}
+        onClose={() => setIsShortcutsModalOpen(false)}
+        lang={lang}
+      />
+
+      {/* 10. Global Drag-and-Drop Overlay */}
+      {isGlobalFileDrag && (
+        <div className="fixed inset-0 z-[85] bg-slate-950/75 backdrop-blur-sm border-2 border-dashed border-blue-500 flex flex-col items-center justify-center gap-3 pointer-events-none">
+          <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+            <Upload className="w-6 h-6" />
+          </div>
+          <p className="text-sm font-semibold text-white">
+            {lang === 'en' ? 'Drop files to import' : '放開滑鼠即可匯入檔案'}
+          </p>
+          <p className="text-xs text-slate-400">
+            {lang === 'en'
+              ? 'Supports video, audio, SRT/VTT, PDF/images, Markdown, and sync_config.json'
+              : '支援影音檔、SRT / VTT 字幕、PDF / 圖片簡報、Markdown 筆記與 sync_config.json'}
+          </p>
+        </div>
+      )}
+
+      {/* 11. Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

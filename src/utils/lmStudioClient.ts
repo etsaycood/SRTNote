@@ -320,7 +320,7 @@ export async function streamSimulatedSummary({
   onComplete: (fullText: string) => void;
 }): Promise<void> {
   if (!subtitles || subtitles.length === 0) {
-    const fallback = '## ⚠️ 無法分析\n目前尚未載入逐字稿內容，請先上傳字幕檔或開啟資料夾。';
+    const fallback = '## 無法分析\n目前尚未載入逐字稿內容，請先上傳字幕檔或開啟資料夾。';
     onComplete(fallback);
     return;
   }
@@ -355,24 +355,24 @@ export async function streamSimulatedSummary({
     });
   }
 
-  const generatedMarkdown = `## 📌 會議/課程核心主題與目標
+  const generatedMarkdown = `## 會議/課程核心主題與目標
 本場影音內容跨越 **[${formatTime(firstSub.startTime, firstSub.startTime >= 3600)}]** 至 **[${formatTime(lastSub.startTime, lastSub.startTime >= 3600)}]**，主要由 **${speakers.join('、') || '主講人'}** 主講。核心主題聚焦於核心進度回報、技術架構安全防護、資料庫相容性轉接與發布里程碑確認。
 
 ---
 
-## ⏱️ 關鍵時間戳記與核心綱要
+## 關鍵時間戳記與核心綱要
 ${keyPoints.map(kp => `- [${kp.time}] **${kp.speaker}重點報告**：${kp.text}`).join('\n')}
 
 ---
 
-## 🎯 決策事項與行動清單 (Action Items)
+## 決策事項與行動清單 (Action Items)
 1. **${speakers[0] || '專案負責人'}**：確認各模組時程銜接，確保整合測試依期啟動。
 2. **${speakers[1] || '技術團隊'}**：針對資料相容性與性能指標進行轉接優化與高併發測試。
 3. **全員**：於本週預定里程碑完成回報，並進入下一階段發布流程。
 
 ---
 
-## 💡 智慧洞察與備註
+## 智慧洞察與備註
 > 本摘要已提取整場影音最關鍵時間錨點。點擊上方任何 [MM:SS] 或 [HH:MM:SS] 時間膠囊標籤，即可立即將影音與簡報跳轉至該片段回顧。`;
 
   const chunks = generatedMarkdown.split(/(?<=\n| )/);

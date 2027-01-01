@@ -76,57 +76,113 @@ export const SlidePanel: React.FC<SlidePanelProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col group shadow-lg">
-      {/* Top Header Badge & Controls (Floating in top-right on hover) */}
-      <div className="absolute top-2 right-2 z-20 flex items-center justify-end gap-1.5 flex-wrap transition-opacity duration-200 panel-toolbar opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-        <div className="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700/60 shadow-md legacy-title-badge">
-          <span title="拖曳以調換位置" className="cursor-grab active:cursor-grabbing flex items-center">
-            <GripVertical className="w-3.5 h-3.5 text-slate-500 hover:text-slate-300" />
-          </span>
-          <Presentation className="w-3.5 h-3.5 text-blue-400" />
-          <span className="text-xs font-bold tracking-wider text-slate-200">
-            {t('panel_slides', lang)}
-          </span>
-        </div>
+    <div className="relative w-full h-full bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+      {/* Fixed slim sub-header (never overlaps slides) */}
+      <div className="panel-subheader">
+        <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
+          <div className="flex items-center gap-1.5 legacy-title-badge">
+            <span title="拖曳以調換位置" className="cursor-grab active:cursor-grabbing flex items-center">
+              <GripVertical className="w-3.5 h-3.5 text-slate-500 hover:text-slate-300" />
+            </span>
+            <Presentation className="w-3.5 h-3.5 text-blue-400" />
+            <span className="text-xs font-semibold text-slate-200">
+              {t('panel_slides', lang)}
+            </span>
+          </div>
 
-        {/* Panel Action Buttons: Positioned directly next to title */}
-        <div className="flex items-center gap-1.5 bg-slate-950/85 backdrop-blur-md p-1 rounded-xl border border-slate-700/60 shadow-md">
           {hasSlides && (
-            <span className="text-[11px] font-mono text-blue-300/90 bg-blue-950/80 px-2 py-0.5 rounded-lg border border-blue-800/50">
+            <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap">
               {currentSlideIndex + 1} / {slides.length}
             </span>
           )}
+        </div>
+
+        <div className="flex items-center gap-1 flex-shrink-0">
+          {hasSlides && (
+            <>
+              <button
+                onClick={handlePrev}
+                disabled={currentSlideIndex === 0}
+                className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                title={lang === 'en' ? 'Previous slide' : '上一頁'}
+                aria-label={lang === 'en' ? 'Previous slide' : '上一頁'}
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={handleNext}
+                disabled={currentSlideIndex === slides.length - 1}
+                className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                title={lang === 'en' ? 'Next slide' : '下一頁'}
+                aria-label={lang === 'en' ? 'Next slide' : '下一頁'}
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+
+          {hasSlides && onToggleSlideSync && (
+            <button
+              type="button"
+              onClick={onToggleSlideSync}
+              className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                isSlideSyncEnabled
+                  ? 'text-emerald-400 hover:bg-emerald-500/15'
+                  : 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'
+              }`}
+              title={isSlideSyncEnabled ? '簡報隨影音時間自動同步中，點擊可暫停同步' : '簡報已暫停同步，點擊恢復隨影音時間自動翻頁'}
+            >
+              {isSlideSyncEnabled ? <Link2 className="w-3 h-3" /> : <Unlink className="w-3 h-3" />}
+              <span className="hidden sm:inline">{isSlideSyncEnabled ? (lang === 'en' ? 'Synced' : '同步中') : (lang === 'en' ? 'Paused' : '已暫停')}</span>
+            </button>
+          )}
+
+          {hasSlides && (
+            <button
+              onClick={onSyncCurrentTime}
+              className="hidden md:flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono text-blue-400 hover:bg-blue-500/15 transition-colors"
+              title="將當前播放秒數設定為此頁簡報的起始時間點"
+            >
+              <CalendarCheck className="w-3 h-3" />
+              <span>{formatTime(currentTime)}</span>
+            </button>
+          )}
+
           <button
             onClick={onOpenTimelineModal}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-blue-300 hover:text-white hover:bg-blue-600/30 transition-colors"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             title={t('timeline', lang)}
           >
-            <Edit3 className="w-3.5 h-3.5" />
-            <span>{t('timeline', lang)}</span>
+            <Edit3 className="w-3 h-3" />
+            <span className="hidden sm:inline">{t('timeline', lang)}</span>
           </button>
-          <label className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors" title={t('uploadSlides', lang)}
+
+          <label className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors" title={t('uploadSlides', lang)}
             aria-label={t('uploadSlides', lang)}>
             <Upload className="w-3.5 h-3.5" />
             <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={onUploadSlides} className="hidden" />
           </label>
-          <button
-            onClick={onToggleMaximize}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors legacy-window-ctrl"
-            title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-            aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
-          >
-            {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-          </button>
-          {onClose && (
+
+          <div className="flex items-center gap-0.5 pl-1 border-l border-slate-800 legacy-window-ctrl">
             <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors legacy-window-ctrl"
-              title={t('closePanel', lang)}
-              aria-label={t('closePanel', lang)}
+              onClick={onToggleMaximize}
+              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              title={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
+              aria-label={isMaximized ? t('restoreWindow', lang) : t('maximizeWindow', lang)}
             >
-              <X className="w-3.5 h-3.5" />
+              {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
-          )}
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
+                title={t('closePanel', lang)}
+                aria-label={t('closePanel', lang)}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -220,77 +276,6 @@ export const SlidePanel: React.FC<SlidePanelProps> = ({
           </div>
         )}
 
-        {/* Floating Quick Navigation & Timestamp Controller (Option B) */}
-        {hasSlides && (
-          <div
-            className={`absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700/80 shadow-2xl transition-all duration-300 ${
-              !isSlideSyncEnabled
-                ? 'opacity-100 ring-1 ring-amber-500/40'
-                : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
-            }`}
-          >
-            <button
-              onClick={handlePrev}
-              disabled={currentSlideIndex === 0}
-              className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition-colors"
-              title="上一頁"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <span className="text-xs font-mono text-slate-300 font-semibold px-2">
-              {currentSlideIndex + 1} / {slides.length}
-            </span>
-
-            <button
-              onClick={handleNext}
-              disabled={currentSlideIndex === slides.length - 1}
-              className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition-colors"
-              title="下一頁"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            <div className="w-px h-3.5 bg-slate-700 mx-1"></div>
-
-            {/* Option B: Pause Slide Sync Toggle Button */}
-            {onToggleSlideSync && (
-              <button
-                type="button"
-                onClick={onToggleSlideSync}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
-                  isSlideSyncEnabled
-                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300'
-                    : 'bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/50 text-amber-300 font-semibold shadow-sm'
-                }`}
-                title={isSlideSyncEnabled ? '簡報隨影音時間自動同步中，點擊可暫停同步' : '簡報已暫停同步，點擊恢復隨影音時間自動翻頁'}
-              >
-                {isSlideSyncEnabled ? (
-                  <>
-                    <Link2 className="w-3 h-3 text-emerald-400" />
-                    <span>同步中</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlink className="w-3 h-3 text-amber-400" />
-                    <span>暫停同步</span>
-                  </>
-                )}
-              </button>
-            )}
-
-            <div className="w-px h-3.5 bg-slate-700 mx-1"></div>
-
-            <button
-              onClick={onSyncCurrentTime}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-300 text-[11px] font-medium transition-colors"
-              title="將當前播放秒數設定為此頁簡報的起始時間點"
-            >
-              <CalendarCheck className="w-3 h-3 text-blue-400" />
-              <span>設為 {formatTime(currentTime)}</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

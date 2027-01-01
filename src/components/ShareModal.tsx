@@ -425,7 +425,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                     : 'bg-slate-800/60 border-slate-700/70 text-slate-400 hover:text-white'
                 }`}
               >
-                <div className="text-xs">✨ 自動選擇</div>
+                <div className="text-xs">自動選擇</div>
                 <div className="text-[10px] text-slate-400">智慧分流與備援</div>
               </button>
 
@@ -506,7 +506,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               {/* Primary Share URL (GitHub Pages or Current Origin) */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-semibold text-slate-300">
-                  🔗 SRTNote 專屬分享連結（點擊複製即可傳給他人開啟）：
+                  SRTNote 專屬分享連結（點擊複製即可傳給他人開啟）：
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -548,7 +548,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                       onClick={() => handleCopy(uploadResult.shareUrl, 'share')}
                       className="text-blue-400 hover:text-blue-300 ml-2 whitespace-nowrap"
                     >
-                      {copiedType === 'share' ? '✓ 已複製本機連結' : '複製本機連結'}
+                      {copiedType === 'share' ? '已複製本機連結' : '複製本機連結'}
                     </button>
                   </div>
                 )}
@@ -557,7 +557,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               {/* Cloud Direct Inspection Links (Web View & Raw JSON) */}
               <div className="pt-2 border-t border-slate-800/80 space-y-2">
                 <div className="text-[11px] font-semibold text-slate-400">
-                  📂 雲端伺服器原始 JSON 檢視位置（?s={uploadResult.shareParam}）：
+                  雲端伺服器原始 JSON 檢視位置（?s={uploadResult.shareParam}）：
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

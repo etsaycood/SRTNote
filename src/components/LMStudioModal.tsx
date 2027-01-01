@@ -260,7 +260,6 @@ export const LMStudioModal: React.FC<LMStudioModalProps> = ({
                     }`}
                   >
                     <div className="font-semibold text-xs flex items-center gap-1.5 mb-1">
-                      <span>{preset.icon}</span>
                       <span>{preset.name}</span>
                     </div>
                     <div className="text-[10px] text-slate-400 leading-tight">

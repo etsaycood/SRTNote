@@ -6,7 +6,7 @@
 
 ---
 
-## 💻 本機開發環境設定
+## 本機開發環境設定
 
 ### 系統需求
 - Node.js 18.0 或以上版本（建議 v20+）
@@ -31,7 +31,7 @@ npm run build
 
 ---
 
-## 🔀 提交 Pull Request 流程
+## 提交 Pull Request 流程
 
 1. 從最新 `main` 分支建立功能分支（例如 `feat/your-feature` 或 `fix/issue-description`）。
 2. 進行修改並確保符合專案技術規範：
@@ -47,7 +47,7 @@ npm run build
 
 ---
 
-## 🐛 問題回報與功能建議
+## 問題回報與功能建議
 
 在建立新的 Issue 前，建議先搜尋既有 Issues 確認是否已有重複討論：
 - **回報錯誤**：請選擇 **Bug Report** 範本，附上重現步驟、瀏覽器版本與截圖或 Console 錯誤訊息。
@@ -55,7 +55,7 @@ npm run build
 
 ---
 
-## 📄 授權聲明
+## 授權聲明
 
 本專案採用 [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE) 授權。
 所有提交並合併至本專案的貢獻，均視為您同意依 AGPL-3.0 條款釋出。

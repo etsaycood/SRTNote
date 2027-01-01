@@ -23,7 +23,7 @@ export const DOCK_LAYOUT_PRESETS: Record<
   study: {
     name: '研討學習模式',
     description: '左上[影音+簡報]、左下[即時字幕]、右側全高[心智圖+重點整理]',
-    icon: '🧠',
+    icon: 'study',
     config: {
       slots: {
         topLeft: {
@@ -53,7 +53,7 @@ export const DOCK_LAYOUT_PRESETS: Record<
   '2x2': {
     name: '經典四宮格',
     description: '左上影音、右上簡報、左下逐字稿、右下重點整理',
-    icon: '📊',
+    icon: 'grid',
     config: {
       slots: {
         topLeft: {
@@ -83,7 +83,7 @@ export const DOCK_LAYOUT_PRESETS: Record<
   'mindmap-focus': {
     name: '心智圖專注',
     description: '左側精簡影音與字幕，右側寬螢幕全高展開心智圖',
-    icon: '🗺️',
+    icon: 'mindmap',
     config: {
       slots: {
         topLeft: {
@@ -113,7 +113,7 @@ export const DOCK_LAYOUT_PRESETS: Record<
   'notes-focus': {
     name: '筆記專注模式',
     description: '左側全高影音，右側上下對照字幕與重點整理',
-    icon: '📝',
+    icon: 'notes',
     config: {
       slots: {
         topLeft: {

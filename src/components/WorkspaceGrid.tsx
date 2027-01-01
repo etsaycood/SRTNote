@@ -242,13 +242,13 @@ export const WorkspaceGrid: React.FC<WorkspaceGridProps> = ({
         title={label}
         onPointerDown={(e) => handleResizeStart(e, key)}
         onKeyDown={(e) => handleResizeKeyDown(e, key)}
-        className={`group/resizer flex-shrink-0 flex items-center justify-center z-20 touch-none transition-colors hover:bg-blue-500/20 active:bg-blue-500/40 focus-visible:outline-none focus-visible:bg-blue-500/30 ${
-          isCol ? 'w-2 mx-0.5 h-full flex-col cursor-col-resize' : 'h-2 my-0.5 w-full cursor-row-resize'
+        className={`group/resizer flex-shrink-0 flex items-center justify-center z-20 touch-none transition-colors hover:bg-blue-500/15 active:bg-blue-500/30 focus-visible:outline-none focus-visible:bg-blue-500/25 ${
+          isCol ? 'w-1.5 mx-0.5 h-full flex-col cursor-col-resize' : 'h-1.5 my-0.5 w-full cursor-row-resize'
         }`}
       >
         <div
-          className={`rounded-full bg-slate-700/70 group-hover/resizer:bg-blue-400 group-focus-visible/resizer:bg-blue-400 transition-colors ${
-            isCol ? 'h-12 w-1' : 'w-12 h-1'
+          className={`rounded-full bg-slate-800 group-hover/resizer:bg-blue-400 group-focus-visible/resizer:bg-blue-400 transition-colors ${
+            isCol ? 'h-8 w-0.5' : 'w-8 h-0.5'
           }`}
         />
       </div>
@@ -401,8 +401,8 @@ export const WorkspaceGrid: React.FC<WorkspaceGridProps> = ({
         onDragOver={(e) => handleSlotDragOver(e, slotId)}
         onDragLeave={(e) => handleSlotDragLeave(e, slotId)}
         onDrop={(e) => handleSlotDrop(e, slotId)}
-        className={`relative flex flex-col min-h-0 bg-slate-900 border border-slate-800/80 rounded-xl overflow-hidden shadow-lg transition-all ${
-          isDragTarget ? 'ring-2 ring-blue-500 shadow-blue-500/20' : ''
+        className={`relative flex flex-col min-h-0 bg-slate-900 border border-slate-800/90 rounded-lg overflow-hidden transition-all ${
+          isDragTarget ? 'ring-2 ring-blue-500' : ''
         }`}
       >
         {/* Slot Tab Header */}
@@ -664,7 +664,7 @@ export const WorkspaceGrid: React.FC<WorkspaceGridProps> = ({
   const hasRightCol = hasTopRight || hasBottomRight || draggedPanel !== null;
 
   return (
-    <div className="dock-workbench w-full h-full flex flex-col p-1 bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="dock-workbench w-full h-full flex flex-col p-1.5 bg-slate-950 text-slate-100 overflow-hidden">
       {/* Main Dock Container */}
       <div ref={containerRef} className="flex-1 w-full min-h-0 flex relative overflow-hidden select-none">
         {/* Left Column */}

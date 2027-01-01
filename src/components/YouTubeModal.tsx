@@ -146,13 +146,19 @@ export const YouTubeModal: React.FC<YouTubeModalProps> = ({
     });
   };
 
-  // Handler: Clear all library items
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+
+  // Handler: Clear all library items (two-step inline confirmation)
   const handleClearAll = () => {
-    if (window.confirm('確定要清空所有已存的 YouTube 影片紀錄嗎？')) {
-      clearYouTubeLibrary();
-      setLibrary([]);
-      setSelectedIds(new Set());
+    if (!confirmClearAll) {
+      setConfirmClearAll(true);
+      window.setTimeout(() => setConfirmClearAll(false), 4000);
+      return;
     }
+    setConfirmClearAll(false);
+    clearYouTubeLibrary();
+    setLibrary([]);
+    setSelectedIds(new Set());
   };
 
   // Toggle selection for playlist
@@ -406,15 +412,36 @@ export const YouTubeModal: React.FC<YouTubeModalProps> = ({
                   </button>
                 )}
                 {library.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClearAll}
-                    className="text-[11px] text-slate-500 hover:text-rose-400 transition-colors flex items-center gap-1"
-                    title="清空瀏覽器中的所有 YouTube 影片紀錄"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    <span>清空紀錄</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {confirmClearAll ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleClearAll}
+                          className="text-[11px] px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-medium transition-colors"
+                        >
+                          確定清空
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearAll(false)}
+                          className="text-[11px] px-1.5 py-0.5 rounded text-slate-400 hover:text-white transition-colors"
+                        >
+                          取消
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleClearAll}
+                        className="text-[11px] text-slate-500 hover:text-rose-400 transition-colors flex items-center gap-1"
+                        title="清空瀏覽器中的所有 YouTube 影片紀錄"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>清空紀錄</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

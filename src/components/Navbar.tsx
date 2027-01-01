@@ -28,7 +28,10 @@ import {
   Languages,
   Download,
   MoreHorizontal,
-  ChevronUp
+  ChevronUp,
+  Pencil,
+  BookOpen,
+  Keyboard
 } from 'lucide-react';
 import { YoutubeIcon } from './icons/YoutubeIcon';
 import { SrtNoteLogo } from './icons/SrtNoteLogo';
@@ -58,6 +61,7 @@ interface NavbarProps {
   onOpenYouTubeModal?: () => void;
   onOpenPasteModal?: () => void;
   onOpenShareModal?: () => void;
+  onOpenShortcuts?: () => void;
   isMobileMode?: boolean;
   onToggleMobileMode?: () => void;
   onSelectPreset?: (preset: any) => void;
@@ -93,6 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenYouTubeModal,
   onOpenPasteModal,
   onOpenShareModal,
+  onOpenShortcuts,
   isMobileMode = false,
   onToggleMobileMode,
   onSelectPreset,
@@ -200,26 +205,37 @@ export const Navbar: React.FC<NavbarProps> = ({
   const moreItemClass =
     'w-full flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-slate-800 text-slate-200 text-left transition-colors';
 
+  const ghostBtnClass = (active = false) =>
+    `p-1.5 rounded-md transition-colors flex items-center justify-center ${
+      active
+        ? isLight
+          ? 'bg-blue-600/15 text-blue-700'
+          : 'bg-blue-500/20 text-blue-300'
+        : isLight
+        ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+        : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
+    }`;
+
   return (
     <header
-      className={`w-full bg-slate-900/95 backdrop-blur-xl border-b border-slate-800 flex items-center justify-between z-40 select-none shadow-md ${
-        compact ? 'px-2 py-1 gap-2' : 'px-4 md:px-6 py-2.5 gap-4'
+      className={`w-full bg-slate-900 border-b border-slate-800 flex items-center justify-between z-40 select-none flex-shrink-0 ${
+        compact ? 'px-2 h-11 gap-2' : 'px-4 h-12 gap-3'
       }`}
     >
       {/* Left: Brand & Project Name */}
-      <div className={`flex items-center min-w-0 ${compact ? 'gap-2' : 'gap-3'}`}>
-        <div className="flex items-center gap-2.5 flex-shrink-0">
-          <SrtNoteLogo className={`${compact ? 'w-7 h-7' : 'w-9 h-9'} flex-shrink-0 drop-shadow-sm`} />
+      <div className={`flex items-center min-w-0 ${compact ? 'gap-2' : 'gap-2.5'}`}>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <SrtNoteLogo className={`${compact ? 'w-6 h-6' : 'w-7 h-7'} flex-shrink-0`} />
           {!compact && (
             <div className="leading-none">
-              <span className="font-extrabold text-[15px] tracking-tight text-white">
+              <span className="font-bold text-sm tracking-tight text-white">
                 SRT<span className="text-blue-400">Note</span>
               </span>
             </div>
           )}
         </div>
 
-        <div className="h-5 w-px bg-slate-800 hidden md:block" />
+        <div className="h-4 w-px bg-slate-800 hidden md:block" />
 
         {/* Project Title (Click to Edit) */}
         <div className={`${compact ? 'flex min-w-0' : 'hidden md:flex'} items-center gap-2`}>
@@ -234,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 if (e.key === 'Enter') handleTitleSubmit();
                 if (e.key === 'Escape') setIsEditingTitle(false);
               }}
-              className="bg-slate-800 border border-blue-500 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none"
+              className="bg-slate-800 border border-blue-500 rounded-md px-2 py-0.5 text-xs text-white focus:outline-none"
             />
           ) : (
             <button
@@ -242,27 +258,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setTitleInput(projectTitle);
                 setIsEditingTitle(true);
               }}
-              className="group flex items-center gap-1.5 text-xs text-slate-200 hover:text-white font-medium px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors"
+              className="group flex items-center gap-1.5 text-xs text-slate-300 hover:text-white font-medium px-2 py-1 rounded-md hover:bg-slate-800 transition-colors"
               title={t('editTitle', lang)}
             >
-              <span className={`truncate ${compact ? 'max-w-[40vw]' : 'max-w-[200px]'}`}>{projectTitle}</span>
-              <span className="text-[10px] text-slate-500 group-hover:text-blue-400">✏️</span>
+              <span className={`truncate ${compact ? 'max-w-[40vw]' : 'max-w-[240px]'}`}>{projectTitle}</span>
+              <Pencil className="w-3 h-3 text-slate-500 opacity-0 group-hover:opacity-100 group-hover:text-blue-400 transition-opacity flex-shrink-0" />
             </button>
           )}
 
           {/* Connected Folder Badge */}
           {folderName && !compact && (
-            <div className="flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full font-mono">
+            <div className="flex items-center gap-1 text-[11px] text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-md font-mono">
               <FolderCheck className="w-3 h-3" />
-              <span className="truncate max-w-[120px]">{folderName}</span>
+              <span className="truncate max-w-[140px]">{folderName}</span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Right: Operational Buttons */}
-      <div className={`flex items-center flex-shrink-0 ${compact ? 'gap-1' : 'gap-1.5'}`}>
-        {/* Consolidated Open Folder & Upload Dropdown Button (Icon only) */}
+      {/* Right: Operational Buttons (Primary CTAs | Calm Ghost Utilities) */}
+      <div className={`flex items-center flex-shrink-0 ${compact ? 'gap-1' : 'gap-1'}`}>
+        {/* Primary CTA: Open / Import Dropdown */}
         <div className="relative" data-nav-dropdown>
           <button
             onClick={() => {
@@ -272,13 +288,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             aria-haspopup="menu"
             aria-expanded={showUploadDropdown}
-            className="px-2 py-2 lg:px-2.5 lg:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition-all flex items-center justify-center gap-1.5 text-xs font-medium shadow-sm"
+            className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white force-white transition-colors flex items-center justify-center gap-1.5 text-xs font-medium"
             title={t('openMenuTitle', lang)}
             aria-label={t('openMenuTitle', lang)}
           >
-            <FolderOpen className="w-4 h-4 text-amber-400" />
+            <FolderOpen className="w-3.5 h-3.5 text-white force-white" />
             <span className="hidden lg:inline">{t('openMenu', lang)}</span>
-            <ChevronDown className={`hidden lg:block w-3 h-3 text-slate-400 transition-transform ${showUploadDropdown ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`hidden lg:block w-3 h-3 text-white/80 force-white transition-transform ${showUploadDropdown ? 'rotate-180' : ''}`} />
           </button>
 
           {showUploadDropdown && (
@@ -355,108 +371,35 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Secondary actions: inline on desktop, moved into the "⋯" menu on mobile */}
         <div className={compact ? 'hidden' : 'contents'}>
-        {/* Save Config to Folder / Export JSON (Icon only) */}
+        {/* Save Config to Folder / Export JSON */}
         <button
           onClick={onSaveConfig}
           disabled={isSaving}
-          className={`px-2 py-2 lg:px-2.5 lg:py-1.5 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 text-xs font-semibold disabled:opacity-60 disabled:cursor-wait ${
+          className={`px-2.5 py-1.5 rounded-md transition-colors flex items-center justify-center gap-1.5 text-xs font-medium disabled:opacity-60 disabled:cursor-wait border ${
             saveSuccess
-              ? 'bg-emerald-600 text-white shadow-emerald-600/30 ring-1 ring-emerald-400'
+              ? 'bg-emerald-600 text-white force-white border-emerald-600'
               : hasDirHandle
-              ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/25'
-              : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+              ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700'
+              : 'bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white border-slate-700/80'
           }`}
           title={saveSuccess ? t('saveSuccess', lang) : hasDirHandle ? t('saveConfig', lang) : t('exportConfig', lang)}
           aria-label={saveSuccess ? t('saveSuccess', lang) : hasDirHandle ? t('saveConfig', lang) : t('exportConfig', lang)}
         >
           {saveSuccess ? (
-            <Check className="w-4 h-4" />
+            <Check className="w-3.5 h-3.5" />
           ) : hasDirHandle ? (
-            <Save className="w-4 h-4" />
+            <Save className="w-3.5 h-3.5" />
           ) : (
-            <Download className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5" />
           )}
           <span className="hidden lg:inline">
             {saveSuccess ? t('savedShort', lang) : hasDirHandle ? t('saveShort', lang) : t('exportShort', lang)}
           </span>
         </button>
 
-        {/* 雲端分享連結按鈕 (Icon only) */}
-        {onOpenShareModal && (
-          <button
-            onClick={onOpenShareModal}
-            className={`p-2 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center ${
-              isLight
-                ? 'bg-slate-100 hover:bg-slate-200 text-blue-600 hover:text-blue-700 border border-slate-200'
-                : 'bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700'
-            }`}
-            title={t('shareCloud', lang)}
-            aria-label={t('shareCloud', lang)}
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
-        )}
+        <div className="h-4 w-px bg-slate-800 mx-1 hidden sm:block" />
 
-        {/* 互動心智圖面板快捷開關按鈕 (Icon only) */}
-        <button
-          onClick={() => onTogglePanel('mindmap')}
-          className={`p-2 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center ${
-            openPanels.includes('mindmap')
-              ? isLight
-                ? 'bg-cyan-600 hover:bg-cyan-500 text-white force-white shadow-md shadow-cyan-600/30 border border-cyan-500 ring-1 ring-cyan-400'
-                : 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/50 shadow-sm ring-1 ring-cyan-500/30'
-              : isLight
-              ? 'bg-slate-100 hover:bg-slate-200 text-cyan-700 hover:text-cyan-900 border border-slate-200'
-              : 'bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 border border-slate-700'
-          }`}
-          title={openPanels.includes('mindmap') ? t('mindmapToggleOpen', lang) : t('mindmapToggleClose', lang)}
-          aria-label={openPanels.includes('mindmap') ? t('mindmapToggleOpen', lang) : t('mindmapToggleClose', lang)}
-          aria-pressed={openPanels.includes('mindmap')}
-        >
-          <Network className="w-4 h-4" />
-        </button>
-
-        {/* 手機模式按鈕 (Icon only) */}
-        {onToggleMobileMode && (
-          <button
-            onClick={onToggleMobileMode}
-            className={`p-2 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center ${
-              isMobileMode
-                ? 'bg-blue-600/30 text-blue-400 border border-blue-500/50 shadow-sm ring-1 ring-blue-500/30'
-                : isLight
-                ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700'
-            }`}
-            title={isMobileMode ? t('mobileModeOn', lang) : t('mobileModeOff', lang)}
-            aria-label={isMobileMode ? t('mobileModeOn', lang) : t('mobileModeOff', lang)}
-            aria-pressed={isMobileMode}
-          >
-            <Smartphone className="w-4 h-4" />
-          </button>
-        )}
-
-        {/* 播放控制列顯示/隱藏切換按鈕 */}
-        {onTogglePlayerBar && (
-          <button
-            onClick={onTogglePlayerBar}
-            className={`p-2 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center ${
-              showPlayerBar
-                ? isLight
-                  ? 'bg-slate-100 hover:bg-slate-200 text-blue-600 hover:text-blue-700 border border-slate-200'
-                  : 'bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700'
-                : isLight
-                ? 'bg-slate-50 text-slate-400 hover:text-slate-600 border border-slate-200'
-                : 'bg-slate-900 text-slate-500 hover:text-slate-300 border border-slate-800'
-            }`}
-            title={showPlayerBar ? t('playerBarHide', lang) : t('playerBarShow', lang)}
-            aria-label={showPlayerBar ? t('playerBarHide', lang) : t('playerBarShow', lang)}
-            aria-pressed={showPlayerBar}
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-          </button>
-        )}
-
-        {/* 版面格式選單按鈕 (Dropdown) */}
+        {/* Layout Presets Dropdown */}
         {!isMobileMode && onSelectPreset && (
           <div className="relative" data-nav-dropdown>
             <button
@@ -467,26 +410,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               aria-haspopup="menu"
               aria-expanded={showLayoutDropdown}
-              className={`px-2.5 py-1.5 rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-1.5 text-xs font-medium ${
+              className={`px-2 py-1.5 rounded-md transition-colors flex items-center gap-1.5 text-xs font-medium ${
                 showLayoutDropdown
-                  ? 'bg-blue-600 text-white force-white shadow-blue-600/30 ring-1 ring-blue-400'
+                  ? isLight
+                    ? 'bg-blue-600/15 text-blue-700'
+                    : 'bg-slate-800 text-white'
                   : isLight
-                  ? 'bg-slate-100 hover:bg-slate-200 text-blue-600 hover:text-blue-700 border border-slate-200'
-                  : 'bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700'
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
               }`}
               title={t('layoutPresetsTitle', lang)}
             >
-              <LayoutGrid className={`w-4 h-4 ${showLayoutDropdown ? 'text-white force-white' : isLight ? 'text-blue-600' : 'text-blue-400'}`} />
-              <span className="hidden sm:inline">{t('layoutPresets', lang)}</span>
-              <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${showLayoutDropdown ? 'rotate-180' : ''}`} />
+              <LayoutGrid className="w-4 h-4" />
+              <span className="hidden xl:inline">{t('layoutPresets', lang)}</span>
+              <ChevronDown className={`w-3 h-3 opacity-70 transition-transform ${showLayoutDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {showLayoutDropdown && (
               <div
-                className="absolute right-0 top-full mt-2 w-48 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 z-50 text-xs animate-scale-in"
+                className="absolute right-0 top-full mt-1.5 w-48 bg-slate-900 border border-slate-700/80 rounded-lg shadow-xl p-1 z-50 text-xs"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="px-2.5 py-1 text-[11px] font-bold text-slate-400 border-b border-slate-800/80 mb-1">
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 mb-1">
                   {t('layoutTitle', lang)}
                 </div>
 
@@ -497,12 +442,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectPreset('study');
                       setShowLayoutDropdown(false);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-left transition-colors flex items-center gap-2 group"
+                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-slate-800 text-left transition-colors flex items-center gap-2 text-slate-200 hover:text-white"
                   >
-                    <span>🧠</span>
-                    <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
-                      {t('preset_study', lang)}
-                    </span>
+                    <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+                    <span className="font-medium">{t('preset_study', lang)}</span>
                   </button>
 
                   <button
@@ -511,12 +454,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectPreset('2x2');
                       setShowLayoutDropdown(false);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-left transition-colors flex items-center gap-2 group"
+                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-slate-800 text-left transition-colors flex items-center gap-2 text-slate-200 hover:text-white"
                   >
-                    <span>📊</span>
-                    <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
-                      {t('preset_2x2', lang)}
-                    </span>
+                    <LayoutGrid className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="font-medium">{t('preset_2x2', lang)}</span>
                   </button>
 
                   <button
@@ -525,12 +466,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectPreset('mindmap-focus');
                       setShowLayoutDropdown(false);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-left transition-colors flex items-center gap-2 group"
+                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-slate-800 text-left transition-colors flex items-center gap-2 text-slate-200 hover:text-white"
                   >
-                    <span>🗺️</span>
-                    <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
-                      {t('preset_mindmap', lang)}
-                    </span>
+                    <Network className="w-3.5 h-3.5 text-cyan-400" />
+                    <span className="font-medium">{t('preset_mindmap', lang)}</span>
                   </button>
 
                   <button
@@ -539,12 +478,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectPreset('notes-focus');
                       setShowLayoutDropdown(false);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-left transition-colors flex items-center gap-2 group"
+                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-slate-800 text-left transition-colors flex items-center gap-2 text-slate-200 hover:text-white"
                   >
-                    <span>📝</span>
-                    <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
-                      {t('preset_notes', lang)}
-                    </span>
+                    <FileText className="w-3.5 h-3.5 text-purple-400" />
+                    <span className="font-medium">{t('preset_notes', lang)}</span>
                   </button>
                 </div>
 
@@ -555,9 +492,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onResetLayout();
                       setShowLayoutDropdown(false);
                     }}
-                    className="w-full py-1.5 px-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-xs transition-colors flex items-center justify-center gap-1.5"
+                    className="w-full py-1.5 px-2 rounded-md hover:bg-slate-800 text-slate-400 hover:text-white text-xs transition-colors flex items-center justify-center gap-1.5"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-3 h-3" />
                     <span>{t('resetLayout', lang)}</span>
                   </button>
                 </div>
@@ -566,35 +503,94 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         )}
 
-        {/* 亮暗版面主題切換按鈕 */}
-        {onToggleTheme && (
+        {/* MindMap Panel Toggle */}
+        <button
+          onClick={() => onTogglePanel('mindmap')}
+          className={ghostBtnClass(openPanels.includes('mindmap'))}
+          title={openPanels.includes('mindmap') ? t('mindmapToggleOpen', lang) : t('mindmapToggleClose', lang)}
+          aria-label={openPanels.includes('mindmap') ? t('mindmapToggleOpen', lang) : t('mindmapToggleClose', lang)}
+          aria-pressed={openPanels.includes('mindmap')}
+        >
+          <Network className="w-4 h-4" />
+        </button>
+
+        {/* Bottom PlayerBar Toggle */}
+        {onTogglePlayerBar && (
           <button
-            onClick={onToggleTheme}
-            className={`p-2 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center ${
-              isLight
-                ? 'bg-slate-100 hover:bg-slate-200 text-blue-600 hover:text-blue-700 border border-slate-200'
-                : 'bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 border border-slate-700'
-            }`}
-            title={theme === 'dark' ? t('themeLight', lang) : t('themeDark', lang)}
-            aria-label={theme === 'dark' ? t('themeLight', lang) : t('themeDark', lang)}
+            onClick={onTogglePlayerBar}
+            className={ghostBtnClass(showPlayerBar)}
+            title={showPlayerBar ? t('playerBarHide', lang) : t('playerBarShow', lang)}
+            aria-label={showPlayerBar ? t('playerBarHide', lang) : t('playerBarShow', lang)}
+            aria-pressed={showPlayerBar}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-blue-600" />}
+            <SlidersHorizontal className="w-4 h-4" />
           </button>
         )}
 
-        {/* 中英語言切換按鈕 */}
+        {/* Keyboard Shortcuts Guide */}
+        {onOpenShortcuts && (
+          <button
+            onClick={onOpenShortcuts}
+            className={ghostBtnClass(false)}
+            title={lang === 'en' ? 'Keyboard Shortcuts (?)' : '鍵盤快捷鍵 (?)'}
+            aria-label={lang === 'en' ? 'Keyboard Shortcuts' : '鍵盤快捷鍵'}
+          >
+            <Keyboard className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Share Link Button */}
+        {onOpenShareModal && (
+          <button
+            onClick={onOpenShareModal}
+            className={ghostBtnClass(false)}
+            title={t('shareCloud', lang)}
+            aria-label={t('shareCloud', lang)}
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
+        )}
+
+        <div className="h-4 w-px bg-slate-800 mx-0.5 hidden sm:block" />
+
+        {/* Theme Toggle */}
+        {onToggleTheme && (
+          <button
+            onClick={onToggleTheme}
+            className={ghostBtnClass(false)}
+            title={theme === 'dark' ? t('themeLight', lang) : t('themeDark', lang)}
+            aria-label={theme === 'dark' ? t('themeLight', lang) : t('themeDark', lang)}
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        )}
+
+        {/* Language Toggle */}
         {onToggleLanguage && (
           <button
             onClick={onToggleLanguage}
-            className={`px-2.5 py-1.5 rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-1.5 text-xs font-semibold ${
+            className={`px-2 py-1 rounded-md transition-colors flex items-center gap-1 text-[11px] font-medium ${
               isLight
-                ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700'
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
             }`}
             title={lang === 'zh' ? 'Switch to English' : '切換為繁體中文'}
           >
-            <Languages className={`w-3.5 h-3.5 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
+            <Languages className="w-3.5 h-3.5" />
             <span>{lang === 'zh' ? 'EN' : '繁中'}</span>
+          </button>
+        )}
+
+        {/* Mobile Mode Toggle */}
+        {onToggleMobileMode && (
+          <button
+            onClick={onToggleMobileMode}
+            className={ghostBtnClass(isMobileMode)}
+            title={isMobileMode ? t('mobileModeOn', lang) : t('mobileModeOff', lang)}
+            aria-label={isMobileMode ? t('mobileModeOn', lang) : t('mobileModeOff', lang)}
+            aria-pressed={isMobileMode}
+          >
+            <Smartphone className="w-4 h-4" />
           </button>
         )}
 
@@ -696,15 +692,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             aria-haspopup="dialog"
             aria-expanded={showSettingsDropdown}
-            className={`p-2 rounded-xl border shadow-sm transition-all flex items-center justify-center ${
-              isLight
-                ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
-            }`}
+            className={ghostBtnClass(showSettingsDropdown)}
             title={t('settingsTitle', lang)}
             aria-label={t('settingsTitle', lang)}
           >
-            <Settings className={`w-4 h-4 ${isLight ? 'text-slate-600' : 'text-slate-300'}`} />
+            <Settings className="w-4 h-4" />
           </button>
 
           {showSettingsDropdown && (
