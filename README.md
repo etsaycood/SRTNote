@@ -125,6 +125,12 @@ my-talk/
 
 ---
 
+## 附屬工具
+
+- **Windows 影片壓縮工具**：[`tools/video-shrink/`](./tools/video-shrink/) — 針對簡報文字辨識與語音轉錄最佳化的本地批次壓縮腳本（需安裝 `ffmpeg`）。支援拖曳檔案或資料夾、依片長自動分配畫質，以及超過 98 MB 時的階梯補壓。
+
+---
+
 ## 技術架構
 
 - React 19 + TypeScript 7 + Vite 8
